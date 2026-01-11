@@ -1,0 +1,13 @@
+# Firebase Private Key (CRITICAL)
+serviceAccountKey.json
+
+# Python local environment files
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# OS-specific files
+.DS_Store
+Thumbs.db

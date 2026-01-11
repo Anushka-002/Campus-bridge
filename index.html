@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: white; font-family: sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-border { box-shadow: 0 0 15px rgba(37, 99, 235, 0.3); border: 1px solid rgba(37, 99, 235, 0.4); }
+        .popup-success { animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 z-[200] hidden">
+        <div class="bg-green-600 text-white px-8 py-4 rounded-2xl shadow-2xl font-bold flex items-center gap-3 border-2 border-green-400">
+            <i class="fas fa-check-circle"></i> <span id="toast-msg">Activity Done!</span>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <div class="lg:col-span-1">
+            <div class="glass p-8 rounded-[2.5rem] neon-border sticky top-6 text-center">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-blue-600 to-indigo-900 mx-auto flex items-center justify-center text-4xl font-bold mb-4 shadow-xl">U</div>
+                <h3 class="text-xl font-black italic tracking-tighter">@Anonymous</h3>
+                <p class="text-[10px] text-green-400 font-bold mt-1 uppercase tracking-widest animate-pulse">● Online</p>
+                
+                <div class="mt-10">
+                    <select id="role" class="w-full bg-[#0f172a] border border-slate-700 p-4 rounded-2xl text-xs font-bold text-blue-400 outline-none">
+                        <option value="Junior">I AM A JUNIOR</option>
+                        <option value="Senior">I AM A SENIOR</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3">
+            <h2 class="text-3xl font-black mb-8 italic">Campus <span class="text-blue-500">Live Activity</span></h2>
+            <div class="space-y-4">
+                {% if posts %}
+                    {% for post in posts %}
+                    <div class="glass p-6 rounded-3xl border border-slate-800 hover:border-blue-500/30 transition-all">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-[10px] font-black text-purple-400 uppercase tracking-widest">{{ post.user }}</span>
+                            <span class="bg-slate-800 text-[9px] px-2 py-1 rounded text-slate-500 font-bold">{{ post.role }}</span>
+                        </div>
+                        <p class="text-slate-300 text-sm leading-relaxed">{{ post.text }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-slate-500 italic">No activity yet. Be the first to bridge the gap!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <button onclick="document.getElementById('modal').classList.remove('hidden')" class="fixed bottom-10 left-1/2 -translate-x-1/2 w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center neon-border hover:scale-110 transition-all z-50">
+        <i class="fas fa-plus text-white text-3xl"></i>
+    </button>
+
+    <a href="/dashboard" class="fixed bottom-10 right-10 w-16 h-16 glass rounded-full flex items-center justify-center border border-slate-700 hover:neon-border transition-all">
+        <i class="fas fa-chart-pie text-white"></i>
+    </a>
+
+    <div id="modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[100] hidden flex items-center justify-center p-6">
+        <div class="glass w-full max-w-lg p-10 rounded-[3rem] neon-border">
+            <h3 class="text-2xl font-bold mb-6">Ask Anything</h3>
+            <textarea id="modalMsg" class="w-full h-40 bg-[#0f172a] rounded-2xl p-6 border border-slate-800 outline-none text-white text-lg" placeholder="Type your query..."></textarea>
+            <button onclick="submit()" class="w-full mt-8 bg-blue-600 py-5 rounded-2xl font-black tracking-widest shadow-xl">POST TO HUB</button>
+            <button onclick="document.getElementById('modal').classList.add('hidden')" class="w-full mt-4 text-slate-500 text-xs font-bold uppercase tracking-widest">Nevermind</button>
+        </div>
+    </div>
+
+    <script>
+        const names = ["Turbo Toaster", "Quantum Kabootar", "Binary Biryani", "Sentient Samosa"];
+        
+        async function submit() {
+            const text = document.getElementById('modalMsg').value;
+            const role = document.getElementById('role').value;
+            const user = names[Math.floor(Math.random() * names.length)];
+
+            if(!text) return;
+
+            const res = await fetch('/post_message', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({text, role, user})
+            });
+            const data = await res.json();
+
+            if(data.status === 'success') {
+                // Show Pop-up
+                const toast = document.getElementById('toast');
+                toast.classList.remove('hidden');
+                setTimeout(() => { location.reload(); }, 1500); // Reload after 1.5s
+            } else {
+                alert(data.message);
+            }
+        }
+    </script>
+</body>
+</html>
